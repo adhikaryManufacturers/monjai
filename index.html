@@ -265,6 +265,15 @@ body.locked main,body.locked .notify{display:none!important}
 .ord{transition:box-shadow .15s,transform .15s}.ord:hover{background:#f7faf5}
 @media(max-width:600px){.pager{justify-content:center}.pager .pi{width:100%;text-align:center}.pager .ps{width:100%;justify-content:center}}
 
+.shopbar{margin:10px 0;padding:10px 14px;border-radius:8px;background:#fde8e4;color:#7a1d0c;border:1px solid #e9b3a8;font-size:14px;font-weight:600}
+.shopbar button{margin-left:10px;font:inherit;font-size:13px;padding:4px 12px;border-radius:6px;border:1px solid #7a1d0c;background:transparent;color:#7a1d0c;cursor:pointer}
+.shgrid{display:flex;gap:12px;flex-wrap:wrap;margin:10px 0}
+.shl{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted);margin-top:6px}
+.shl select,.shl input,.shl textarea{font:inherit;font-size:14px;padding:8px;border:1px solid var(--line);border-radius:6px;background:transparent;color:var(--fg);min-width:200px}
+.shl textarea{width:100%;box-sizing:border-box}
+.tag2.red{background:#fde8e4;color:#9e2a14}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .shopbar{background:#3d1a12;color:#ffc9bd;border-color:#7a3a2c}:root:not([data-theme="light"]) .shopbar button{color:#ffc9bd;border-color:#ffc9bd}}
+
 .row-h{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}.row-h h2{margin:0}
 .late{margin-top:12px;padding:10px 12px;border-radius:6px;background:#fff4d6;color:#5b4400;font-size:13.5px}
 .sumbox table td.n{text-align:right;white-space:nowrap}.sumbox tr.g td{font-weight:700;font-size:16px;border-top:1px solid var(--line)}
@@ -461,6 +470,11 @@ body:not([data-sub=orders]) #myOrders{display:none!important}
 .bulk-b .btn.pri{background:#f7c600;color:#0b3d1e;border-color:#f7c600}
 .bulk-b .btn.ghost{color:#fff;border-color:#ffffffaa;background:transparent}
 @media(max-width:430px){.bulk{flex-direction:column;gap:6px}}
+
+.shut{margin:12px 0;padding:16px;border-radius:14px;background:#fde8e4;border:2px solid #d9684f;color:#6b1a0b;font-size:15px;line-height:1.55}
+.shut b{display:block;font-size:18px;margin-bottom:4px}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .shut{background:#3d1a12;color:#ffc9bd;border-color:#9e4a38}}
+body.closed #btnSend,body.closed #btnCopy,body.closed .hcta .gold{opacity:.45}
 </style></head><body>
 <header class="top">
   <div class="topin">
@@ -476,6 +490,7 @@ body:not([data-sub=orders]) #myOrders{display:none!important}
   </nav>
 </header>
 <main>
+  <div class="shut" id="shutBar" role="status" hidden></div>
   <!-- HOME -->
   <div class="pg" data-pg="home">
     <section class="hero">
@@ -512,7 +527,7 @@ body:not([data-sub=orders]) #myOrders{display:none!important}
       <div class="row-h"><h2>What customers say</h2></div>
       <div class="rcar" id="rcar"><div class="rtrack" id="rTrack"></div></div>
       <div class="sdots dark" id="rDots"></div>
-      <div class="hint" id="sampleNote" hidden></div>
+      <div class="hint" id="sampleNote" hidden>Cards marked Sample are examples. Real customer comments replace them as they come in.</div>
     </section>
 
     <section class="card how">
@@ -813,7 +828,7 @@ function update(){
     h+='<tr><td>Subtotal</td><td class="n">'+inr(s.sub)+'</td></tr><tr><td>'+(s.del?'Delivery':'Pickup')+'</td><td class="n">'+(s.del?(s.dc?inr(s.dc):'FREE'):'-')+'</td></tr><tr class="g"><td>Total</td><td class="n">'+inr(s.total)+'</td></tr></tbody></table>'+(s.phone.length===10?'<div class="hint" style="margin-top:8px">We will contact you on <b>'+esc(s.phone)+'</b>. Wrong number? Change it above.</div>':'')}
   $('sumBox').innerHTML=h;
   MENU.forEach(function(c,ci){var n=0;c.items.forEach(function(i){n+=qty[i[0]]||0});var bg=$('badge-'+ci); if(bg) bg.textContent=n?n+' added':''});
-  $('btnSend').disabled=!s.count; $('btnCopy').disabled=!s.count;
+  $('btnSend').disabled=!s.count||shopClosed(); $('btnCopy').disabled=!s.count||shopClosed();
   try{localStorage.setItem('mj_cust',JSON.stringify({n:s.name,p:val('cPhone'),e:s.email,a:val('cAddr'),t:radio('otype'),nw:$('noWa').checked?1:0}))}catch(e){}
 }
 function say(t){$('msg').textContent=t||''}
@@ -944,6 +959,7 @@ $('moPast').addEventListener('click',function(){moTab='past';moPage=1;lastSig=''
 $('myPager').addEventListener('click',function(e){var b=e.target.closest('[data-mp]'); if(!b) return; moPage+=+b.getAttribute('data-mp'); lastSig=''; renderMine(ordersRaw)});
 function noWaOn(){return !!$('noWa').checked}
 function placeOrder(s){
+  if(shopClosed()){say('We are closed right now, so orders are paused. '+(SHOP.reopenAt?'We open again on '+new Date(SHOP.reopenAt).toLocaleString('en-IN',{weekday:'short',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})+'.':'Please check back soon.'));return}
   var btn=$('btnSend'), pending=myList.filter(function(o){return !o.cancelled&&(!o.status||o.status==='new')}).length;
   if(pending>=5){say('You already have 5 orders waiting for confirmation. Please wait for Mon Jai to confirm them.');return}
   if(Date.now()-lastOrderAt<15000){say('Please wait a few seconds before sending another order.');return}
@@ -1091,7 +1107,7 @@ var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').mat
 $('dishSlider').addEventListener('pointerdown',function(){carS.hold=Date.now()+6000});
 setInterval(function(){ if(reduce||document.hidden||Date.now()<carS.hold||carS.n<2) return; carS.i=(carS.i+1)%carS.n; moveCar() },2000);
 /* review carousel */
-var SNAMES=['Shyamanto','Abhijeet','Priyonkona','Ujjal','Mehbub'];
+var SNAMES=['Ram','Rahim','Nidhi','Sameer','Ananta'];
 var SAMPLES=[
  {r:5,t:'The biriyani was hot and the potato was soft, just like back home in Kolkata.'},
  {r:5,t:'Crispy paratha and a juicy filling in the roll. It reached us in about 30 minutes.'},
@@ -1105,7 +1121,7 @@ function buildReviews(real){
   var need=Math.max(0,5-cards.length), samp=need>0;
   for(var k=0;k<need;k++) cards.push({real:0,r:SAMPLES[k].r,t:SAMPLES[k].t});
   $('sampleNote').hidden=!samp;
-  $('rTrack').innerHTML=cards.map(function(c,ix){return '<div class="rc"><div class="rs">'+star(c.r)+'</div><div class="rt1">&ldquo;'+esc(c.t)+'&rdquo;</div>'+(c.reply?'<div class="reply"><b>Mon Jai:</b> '+esc(c.reply)+'</div>':'')+'<div class="rw"><span>'+(c.real?'Mon Jai customer '+(ix+1):SNAMES[ix%SNAMES.length])+'</span>'+(c.real?'':'<span class="smp"></span>')+'</div></div>'}).join('');
+  $('rTrack').innerHTML=cards.map(function(c,ix){return '<div class="rc"><div class="rs">'+star(c.r)+'</div><div class="rt1">&ldquo;'+esc(c.t)+'&rdquo;</div>'+(c.reply?'<div class="reply"><b>Mon Jai:</b> '+esc(c.reply)+'</div>':'')+'<div class="rw"><span>'+(c.real?'Mon Jai customer '+(ix+1):SNAMES[ix%SNAMES.length])+'</span>'+(c.real?'':'<span class="smp">Sample</span>')+'</div></div>'}).join('');
   rcS.n=cards.length; rcS.per=perView(); rcS.i=0; moveRev();
 }
 function moveRev(){
@@ -1184,6 +1200,19 @@ buildSlides({}); buildReviews([]);
 go(location.hash.slice(1)||'home',true);
 var d0=document.querySelector('#menu details'); if(d0) d0.open=true;
 syncTog(); update();
+
+/* ---- Shop open / closed (set from the admin app) ---- */
+var SHOP=null;
+function shopClosed(){if(!SHOP||!SHOP.closed) return false; if(SHOP.reopenAt&&Date.now()>=new Date(SHOP.reopenAt).getTime()) return false; return true}
+function renderShop(){
+  var c=shopClosed(), b=$('shutBar'); document.body.classList.toggle('closed',c); b.hidden=!c;
+  if(c){var when=SHOP.reopenAt?new Date(SHOP.reopenAt).toLocaleString('en-IN',{weekday:'long',day:'numeric',month:'long',hour:'numeric',minute:'2-digit'}):'';
+    b.innerHTML='<b>We are closed for now</b>'+esc(SHOP.message||'Mon Jai Cloud Kitchen is closed for a few days.')+(when?'<br>We open again on <b style="display:inline;font-size:inherit">'+esc(when)+'</b>.':'<br>Please check back soon.')+'<br>You can still look at the menu. Orders are paused until we reopen.'}
+  try{update()}catch(e){}
+}
+try{var _sh=JSON.parse(localStorage.getItem('mj_shop')||'null'); if(_sh){SHOP=_sh; renderShop()}}catch(e){}
+whenFB(function(){if(MJFB.listenStatus) MJFB.listenStatus(function(d){SHOP=d.exists()?d.data():null; try{localStorage.setItem('mj_shop',JSON.stringify(SHOP))}catch(e){} renderShop()},function(){})});
+setInterval(function(){if(SHOP&&SHOP.closed) renderShop()},60000);
 })();
 
 </script>
@@ -1205,6 +1234,7 @@ window.MJFB={
   user:()=>info(auth.currentUser),
   onAuth:(cb)=>{subs.push(cb); if(auth.currentUser) cb(info(auth.currentUser))},
   listenMenu:(cb,err)=>onSnapshot(doc(db,'meta','menu'),cb,err),
+  listenStatus:(cb,err)=>onSnapshot(doc(db,'meta','status'),cb,err),
   receive:(id,at)=>getDoc(doc(db,'orders',id)).then(s=>{const o=s.data()||{}; const m=Math.max(0,Math.round((new Date(at)-new Date(o.orderedAt))/60000)); return updateDoc(doc(db,'orders',id),{status:'done',deliveredAt:at,minutesToDeliver:m,confirmedByCustomer:true})}),
   newId:()=>doc(collection(db,'orders')).id,
   place:(id,data)=>setDoc(doc(db,'orders',id),data),
