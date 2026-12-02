@@ -274,6 +274,10 @@ body.locked main,body.locked .notify{display:none!important}
 .tag2.red{background:#fde8e4;color:#9e2a14}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .shopbar{background:#3d1a12;color:#ffc9bd;border-color:#7a3a2c}:root:not([data-theme="light"]) .shopbar button{color:#ffc9bd;border-color:#ffc9bd}}
 
+.shchips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0;font-size:13px;color:var(--muted)}
+.shchips .chip{font:inherit;font-size:13px;padding:5px 12px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--fg);cursor:pointer}
+.shchips .chip:hover{border-color:#0b3d1e}
+
 .row-h{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}.row-h h2{margin:0}
 .late{margin-top:12px;padding:10px 12px;border-radius:6px;background:#fff4d6;color:#5b4400;font-size:13.5px}
 .sumbox table td.n{text-align:right;white-space:nowrap}.sumbox tr.g td{font-weight:700;font-size:16px;border-top:1px solid var(--line)}
@@ -475,6 +479,23 @@ body:not([data-sub=orders]) #myOrders{display:none!important}
 .shut b{display:block;font-size:18px;margin-bottom:4px}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .shut{background:#3d1a12;color:#ffc9bd;border-color:#9e4a38}}
 body.closed #btnSend,body.closed #btnCopy,body.closed .hcta .gold{opacity:.45}
+
+.shut{display:flex;gap:14px;align-items:center;animation:shin .7s ease both;position:relative;overflow:hidden}
+.shut-t{flex:1;min-width:0}
+.zz-art{width:92px;height:92px;flex:none}
+.zz-art .moon{fill:#f7c600;animation:mfloat 5s ease-in-out infinite;transform-origin:70px 50px}
+.zz-art .st{fill:#f7c600;animation:twk 2.4s ease-in-out infinite}.zz-art .s2{animation-delay:.6s}.zz-art .s3{animation-delay:1.2s}.zz-art .s4{animation-delay:1.8s}
+.zz-art .bowl{fill:#b3141c}
+.zz-art .steam path{fill:none;stroke:#b3141c;stroke-width:3;stroke-linecap:round;opacity:.0;animation:stm 3s ease-in-out infinite}.zz-art .steam path:nth-child(2){animation-delay:1.2s}
+.zz-art .z{fill:#6b1a0b;font:700 16px Poppins,sans-serif;opacity:0;animation:zup 3.6s ease-in-out infinite}.zz-art .z2{animation-delay:1.2s}.zz-art .z3{animation-delay:2.4s}
+@keyframes shin{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}
+@keyframes mfloat{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg) translateY(-3px)}}
+@keyframes twk{0%,100%{opacity:.25;transform:scale(.7)}50%{opacity:1;transform:scale(1.2)}}
+@keyframes stm{0%{opacity:0;transform:translateY(6px)}40%{opacity:.7}100%{opacity:0;transform:translateY(-10px)}}
+@keyframes zup{0%{opacity:0;transform:translate(-6px,8px)}30%{opacity:1}100%{opacity:0;transform:translate(6px,-8px)}}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .zz-art .z{fill:#ffc9bd}:root:not([data-theme="light"]) .zz-art .bowl,:root:not([data-theme="light"]) .zz-art .steam path{fill:#ff8d7a;stroke:#ff8d7a}}
+@media (prefers-reduced-motion:reduce){.shut,.zz-art *{animation:none!important}.zz-art .z{opacity:1}}
+@media(max-width:380px){.zz-art{width:64px;height:64px}}
 </style></head><body>
 <header class="top">
   <div class="topin">
@@ -1207,7 +1228,7 @@ function shopClosed(){if(!SHOP||!SHOP.closed) return false; if(SHOP.reopenAt&&Da
 function renderShop(){
   var c=shopClosed(), b=$('shutBar'); document.body.classList.toggle('closed',c); b.hidden=!c;
   if(c){var when=SHOP.reopenAt?new Date(SHOP.reopenAt).toLocaleString('en-IN',{weekday:'long',day:'numeric',month:'long',hour:'numeric',minute:'2-digit'}):'';
-    b.innerHTML='<b>We are closed for now</b>'+esc(SHOP.message||'Mon Jai Cloud Kitchen is closed for a few days.')+(when?'<br>We open again on <b style="display:inline;font-size:inherit">'+esc(when)+'</b>.':'<br>Please check back soon.')+'<br>You can still look at the menu. Orders are paused until we reopen.'}
+    b.innerHTML='<svg class="zz-art" viewBox="0 0 120 120" aria-hidden="true"><circle class="st s1" cx="22" cy="26" r="2.6"/><circle class="st s2" cx="96" cy="20" r="2"/><circle class="st s3" cx="102" cy="58" r="2.4"/><circle class="st s4" cx="14" cy="62" r="1.8"/><path class="moon" d="M78 22a38 38 0 1 0 22 62 30 30 0 0 1-22-62z"/><text class="z z1" x="84" y="54">z</text><text class="z z2" x="94" y="40">Z</text><text class="z z3" x="106" y="24">Z</text><g class="steam"><path d="M40 96c-6-8 6-12 0-20"/><path d="M54 96c-6-8 6-12 0-20"/></g><path class="bowl" d="M28 98h42a21 21 0 0 1-42 0z"/></svg>'+'<div class="shut-t"><b>We are closed for now</b>'+esc(SHOP.message||'Mon Jai Cloud Kitchen is closed for a few days.')+(when?'<br>We open again on <b style="display:inline;font-size:inherit">'+esc(when)+'</b>.':'<br>Please check back soon.')+'<br>You can still look at the menu. Orders are paused until we reopen.</div>'}
   try{update()}catch(e){}
 }
 try{var _sh=JSON.parse(localStorage.getItem('mj_shop')||'null'); if(_sh){SHOP=_sh; renderShop()}}catch(e){}
